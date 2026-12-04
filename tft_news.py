@@ -1,5 +1,6 @@
+import json
 import os
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
@@ -54,40 +55,61 @@ GAMES = [
 ]
 
 
-def is_article_link(link, base_domain):
-    parsed = urlparse(link)
-    if parsed.netloc and parsed.netloc != base_domain:
-        return False
+def _extract_from_next_data(soup, target_url):
+    script = soup.find("script", id="__NEXT_DATA__")
+    if not script or not script.string:
+        return []
 
-    parts = [p for p in parsed.path.strip("/").split("/") if p]
-    if "news" in parts:
-        news_idx = parts.index("news")
-        # /tr-tr/news/<kategori>/<haber-slug> -> en az 2 segment olmalı
-        return len(parts) - news_idx - 1 >= 2
-    if "game-updates" in parts:
-        gu_idx = parts.index("game-updates")
-        return len(parts) - gu_idx - 1 >= 1
-    return False
+    try:
+        data = json.loads(script.string)
+    except json.JSONDecodeError:
+        return []
 
-
-def get_news_list(target_url):
-    headers = {"User-Agent": "Mozilla/5.0"}
-    base_domain = urlparse(target_url).netloc
+    blades = data.get("props", {}).get("pageProps", {}).get("page", {}).get("blades", [])
     news_items = []
     seen_links = set()
 
-    try:
-        response = requests.get(target_url, headers=headers, timeout=15)
-        response.raise_for_status()
-        soup = BeautifulSoup(response.text, "html.parser")
+    for blade in blades:
+        items = blade.get("items") or []
+        if not items:
+            continue
 
-        for card in soup.find_all("a", href=True):
-            raw_href = card["href"].strip()
-            link = urljoin(target_url, raw_href).rstrip("/")
-
-            if link in seen_links or not is_article_link(link, base_domain):
+        for item in items:
+            raw_url = ((item.get("action") or {}).get("payload") or {}).get("url") or ""
+            raw_url = raw_url.strip()
+            if not raw_url:
                 continue
 
+            link = urljoin(target_url, raw_url).rstrip("/")
+            if link in seen_links:
+                continue
+
+            title = (item.get("title") or "").strip() or "Yeni Güncelleme"
+            seen_links.add(link)
+            news_items.append({"title": title, "link": link})
+
+            if len(news_items) >= MAX_NEWS_TO_CHECK:
+                return news_items
+
+    return news_items
+
+
+def _extract_from_html_cards(soup, target_url):
+    news_items = []
+    seen_links = set()
+
+    cards = soup.select('a[data-testid*="article"][href], a[data-testid*="card"][href]')
+    for card in cards:
+        raw_href = card["href"].strip()
+        if not raw_href:
+            continue
+
+        link = urljoin(target_url, raw_href).rstrip("/")
+        if link in seen_links:
+            continue
+
+        title = (card.get("aria-label") or "").strip()
+        if not title:
             title_element = (
                 card.find(["h2", "h3"])
                 or card.select_one('[data-testid*="card-title"], [class*="title"]')
@@ -97,16 +119,33 @@ def get_news_list(target_url):
             else:
                 title = card.get_text(separator="|").split("|")[0].strip()
 
-            if not title:
-                title = "Yeni Güncelleme"
+        if not title:
+            title = "Yeni Güncelleme"
 
-            seen_links.add(link)
-            news_items.append({"title": title, "link": link})
+        seen_links.add(link)
+        news_items.append({"title": title, "link": link})
 
-            if len(news_items) >= MAX_NEWS_TO_CHECK:
-                break
+        if len(news_items) >= MAX_NEWS_TO_CHECK:
+            break
 
-        return news_items
+    return news_items
+
+
+def get_news_list(target_url):
+    headers = {"User-Agent": "Mozilla/5.0"}
+
+    try:
+        response = requests.get(target_url, headers=headers, timeout=15)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, "html.parser")
+
+        # Önce Next.js JSON verisinden çek (YouTube, LoLEsports, ValorantEsports dahil tüm kartları eksiksiz verir)
+        news_items = _extract_from_next_data(soup, target_url)
+        if news_items:
+            return news_items
+
+        # Yedek yöntem: HTML kart bileşenlerinden çek
+        return _extract_from_html_cards(soup, target_url)
     except Exception as e:
         print(f"Hata ({target_url}): {e}")
         return []
