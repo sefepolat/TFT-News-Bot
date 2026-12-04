@@ -5,6 +5,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-Automation-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 ![Discord](https://img.shields.io/badge/Discord-Webhook-5865F2?style=for-the-badge&logo=discord&logoColor=white)
+![Micup](https://img.shields.io/badge/Micup-Webhook-7C3AED?style=for-the-badge)
 ![BeautifulSoup](https://img.shields.io/badge/Scraping-BeautifulSoup4-388E3C?style=for-the-badge)
 
 **[English](#-english)** | **[Türkçe](#-türkçe)**
@@ -16,13 +17,14 @@
 <a name="-english"></a>
 ## 🇬🇧 English
 
-A serverless automation bot that automatically tracks the latest official **Teamfight Tactics (TFT)** news, patch notes, and game updates, posting instant notifications with role mentions to your Discord channel via Webhook.
+A serverless automation bot that automatically tracks the latest official **Teamfight Tactics (TFT)** news, patch notes, and game updates, posting instant notifications with role mentions to your **Discord** and/or **Micup** channels via Webhook.
 
 ### ✨ Features
 
 - 🔍 **Automated Web Scraping:** Regularly scrapes the official TFT news portal (`teamfighttactics.leagueoflegends.com`).
 - ⚡ **24/7 Serverless Execution:** Runs on **GitHub Actions** hourly without requiring any VPS or dedicated server.
-- 📢 **Discord Webhook Notifications:** Instantly sends article titles and direct URLs to your Discord channel with custom role pings.
+- 📢 **Multi-Platform Webhook Support:** Sends updates simultaneously to **Discord** and **Micup** (`micup.gg`), or whichever platform you configure.
+- 🏷️ **Optional Role Pings:** Supports independent role mention IDs (`DISCORD_ROLE_ID` and `MICUP_ROLE_ID`) per platform.
 - 🛡️ **Duplicate Prevention:** Tracks the last posted article in `last_news.txt` to prevent duplicate notifications.
 - 🔄 **Sequential Delivery:** When multiple new articles are found, they are posted in chronological order (oldest to newest).
 
@@ -30,13 +32,13 @@ A serverless automation bot that automatically tracks the latest official **Team
 
 ```mermaid
 graph TD
-    A[GitHub Actions Cron / Dispatch] -->|Triggers| B[tft_news.py]
-    B -->|HTTP GET & Parse| C[Official TFT Website]
+    A["GitHub Actions Cron / Dispatch"] -->|Triggers| B["tft_news.py"]
+    B -->|HTTP GET & Parse| C["Official TFT Website"]
     C -->|Latest News List| B
-    B -->|Compare Link| D{Matches last_news.txt?}
-    D -->|New News Available| E[Send Discord Webhook Notification]
-    E --> F[Update last_news.txt & Commit/Push to Repo]
-    D -->|No New Updates| G[Terminate Run]
+    B -->|Compare Link| D{"Matches last_news.txt?"}
+    D -->|New News Available| E["Send Discord & Micup Webhooks"]
+    E --> F["Update last_news.txt & Commit/Push to Repo"]
+    D -->|No New Updates| G["Terminate Run"]
 ```
 
 ### ⚙️ Setup & Configuration
@@ -47,23 +49,26 @@ git clone https://github.com/sefepolat/TFT-News-Bot.git
 cd TFT-News-Bot
 ```
 
-#### 2. Configure Discord Webhook Secret
-1. In your Discord server, go to `Channel Settings > Integrations > Webhooks > New Webhook`.
-2. Copy the Webhook URL.
-3. In your GitHub repository, go to `Settings > Secrets and variables > Actions`.
-4. Click **New repository secret**:
-   - **Name:** `DISCORD_WEBHOOK`
-   - **Secret:** *Your copied Discord Webhook URL*
+#### 2. Configure Webhook Secrets (Discord & Micup)
+You can configure **Discord**, **Micup**, or **both at the same time**:
 
-#### 3. Update Role ID and Settings
-Customize the variables inside `tft_news.py` to match your server:
-- **`ROLE_ID`**: The Discord Role ID to be pinged on new updates.
-- **`TARGET_URL`**: Target TFT news URL (Default is Turkish, change locale code if needed, e.g., `/en-us/news/`).
+1. **Create Channel Webhooks:**
+   - **Discord:** `Channel Settings > Integrations > Webhooks > New Webhook` -> Copy Webhook URL.
+   - **Micup:** `Edit Channel > Integrations > Webhooks > New Webhook` -> Copy Webhook URL.
+2. **Add Secrets in GitHub:**
+   Go to `Settings > Secrets and variables > Actions > New repository secret`:
+   - `DISCORD_WEBHOOK`: *(Optional if using Micup only)* Your Discord Webhook URL.
+   - `MICUP_WEBHOOK`: *(Optional if using Discord only)* Your Micup Webhook URL.
+   - `DISCORD_ROLE_ID`: *(Optional)* Discord Role ID to mention.
+   - `MICUP_ROLE_ID`: *(Optional)* Micup Role ID to mention.
 
+#### 3. Customize Defaults in Code (Optional)
+You can also edit default URLs or role IDs directly in `tft_news.py`:
 ```python
 # tft_news.py
 TARGET_URL = "https://teamfighttactics.leagueoflegends.com/tr-tr/news/"
-ROLE_ID = "YOUR_DISCORD_ROLE_ID"
+DISCORD_ROLE_ID = (os.getenv("DISCORD_ROLE_ID") or "YOUR_DISCORD_ROLE_ID").strip()
+MICUP_ROLE_ID = (os.getenv("MICUP_ROLE_ID") or "YOUR_MICUP_ROLE_ID").strip()
 ```
 
 #### 4. Enable GitHub Actions Write Permissions
@@ -79,12 +84,14 @@ To test the bot locally on your machine:
 # Install dependencies
 pip install -r requirements.txt
 
-# Run with environment variable (PowerShell)
+# Run with environment variables (PowerShell)
 $env:DISCORD_WEBHOOK="YOUR_DISCORD_WEBHOOK_URL"
+$env:MICUP_WEBHOOK="YOUR_MICUP_WEBHOOK_URL"
+$env:MICUP_ROLE_ID="YOUR_MICUP_ROLE_ID"
 python tft_news.py
 
-# Run with environment variable (Linux / macOS Bash)
-DISCORD_WEBHOOK="YOUR_DISCORD_WEBHOOK_URL" python tft_news.py
+# Run with environment variables (Linux / macOS Bash)
+DISCORD_WEBHOOK="YOUR_URL" MICUP_WEBHOOK="YOUR_MICUP_URL" python tft_news.py
 ```
 
 ### ⏰ Scheduling (Cron Expression)
@@ -102,13 +109,14 @@ on:
 <a name="-türkçe"></a>
 ## 🇹🇷 Türkçe
 
-Resmi **Teamfight Tactics (TFT)** web sitesindeki en son haberleri, güncellemeleri ve yama notlarını otomatik olarak takip eden, yeni içerik yayınlandığında Discord sunucunuza webhook aracılığıyla anında bildirim gönderen sunucusuz (serverless) bir otomasyon botudur.
+Resmi **Teamfight Tactics (TFT)** web sitesindeki en son haberleri, güncellemeleri ve yama notlarını otomatik olarak takip eden, yeni içerik yayınlandığında **Discord** ve/veya **Micup** sunucunuza webhook aracılığıyla anında bildirim gönderen sunucusuz (serverless) bir otomasyon botudur.
 
 ### ✨ Özellikler
 
 - 🔍 **Otomatik Web Scraping:** Resmi TFT haber sayfasını (`teamfighttactics.leagueoflegends.com`) düzenli aralıklarla tarar.
 - ⚡ **7/24 Sunucusuz Çalışma:** Herhangi bir VPS veya sunucuya ihtiyaç duymadan **GitHub Actions** üzerinde saatlik olarak çalışır.
-- 📢 **Discord Webhook Bildirimleri:** Yeni bir haber veya yama notu düştüğünde belirlenen rolü etiketleyerek Discord kanalına anında haber başlığı ve bağlantısı gönderir.
+- 📢 **Çoklu Platform Desteği (Discord & Micup):** Yeni haber veya yama notu düştüğünde hem **Discord** hem **Micup** (`micup.gg`) kanallarına (veya sadece tanımladığınız platforma) aynı anda bildirim gönderir.
+- 🏷️ **Bağımsız Rol Etiketleme:** Discord ve Micup için ayrı ayrı rol ID'si (`DISCORD_ROLE_ID` ve `MICUP_ROLE_ID`) tanımlanabilir.
 - 🛡️ **Mükerrer Bildirim Koruması:** Gönderilen son haber linkini `last_news.txt` dosyasında depolar ve aynı haberin tekrar tekrar iletilmesini engeller.
 - 🔄 **Sıralı İletim:** Birden fazla yeni haber tespit edildiğinde eski olandan yeni olana doğru kronolojik sırayla paylaşım yapar.
 
@@ -116,13 +124,13 @@ Resmi **Teamfight Tactics (TFT)** web sitesindeki en son haberleri, güncellemel
 
 ```mermaid
 graph TD
-    A[GitHub Actions Cron / Dispatch] -->|Tetiklenir| B[tft_news.py]
-    B -->|HTTP GET & Parse| C[TFT Resmi Web Sitesi]
+    A["GitHub Actions Cron / Dispatch"] -->|Tetiklenir| B["tft_news.py"]
+    B -->|HTTP GET & Parse| C["TFT Resmi Web Sitesi"]
     C -->|Son Haberler| B
-    B -->|Karşılaştırma| D{last_news.txt ile Eşleşiyor mu?}
-    D -->|Yeni Haber Var| E[Discord Webhook Bildirimi Gönder]
-    E --> F[last_news.txt Güncelle & Git Commit / Push]
-    D -->|Yeni Haber Yok| G[İşlemi Sonlandır]
+    B -->|Karşılaştırma| D{"last_news.txt ile Eşleşiyor mu?"}
+    D -->|Yeni Haber Var| E["Discord & Micup Webhook Bildirimi Gönder"]
+    E --> F["last_news.txt Güncelle & Git Commit / Push"]
+    D -->|Yeni Haber Yok| G["İşlemi Sonlandır"]
 ```
 
 ### ⚙️ Kurulum ve Yapılandırma
@@ -133,23 +141,26 @@ git clone https://github.com/sefepolat/TFT-News-Bot.git
 cd TFT-News-Bot
 ```
 
-#### 2. Discord Webhook Secret'ını Ekleyin
-1. Discord sunucunuzda bildirimlerin düşmesini istediğiniz kanala gidin: `Kanal Ayarları > Entegrasyonlar > Webhook'lar > Yeni Webhook`.
-2. Webhook URL'sini kopyalayın.
-3. GitHub reponuzda `Settings > Secrets and variables > Actions` bölümüne gidin.
-4. **New repository secret** butonuna tıklayın:
-   - **Name:** `DISCORD_WEBHOOK`
-   - **Secret:** *Kopyaladığınız Discord Webhook URL'si*
+#### 2. Discord ve Micup Webhook Secret'larını Ekleyin
+Botu sadece Discord, sadece Micup veya **ikisi birden aynı anda** çalışacak şekilde ayarlayabilirsiniz:
 
-#### 3. Rol ID ve Ayarları Güncelleyin
-`tft_news.py` dosyası içerisindeki ayarları kendi sunucunuza göre özelleştirin:
-- **`ROLE_ID`**: Bildirimde etiketlenmesini istediğiniz Discord rolünün ID'si.
-- **`TARGET_URL`**: Takip edilecek TFT haber sayfası (Varsayılan: TR).
+1. **Kanal Webhook'larını Oluşturun:**
+   - **Discord:** `Kanal Ayarları > Entegrasyonlar > Webhook'lar > Yeni Webhook` -> URL'yi kopyalayın.
+   - **Micup:** `Kanalı Düzenle > Entegrasyonlar > Webhook'lar > Yeni Webhook` -> URL'yi kopyalayın.
+2. **GitHub Secrets Ekleyin:**
+   GitHub reponuzda `Settings > Secrets and variables > Actions > New repository secret` adımlarını izleyin:
+   - `DISCORD_WEBHOOK`: Discord Webhook URL'niz *(Sadece Micup kullanacaksanız boş bırakabilirsiniz)*.
+   - `MICUP_WEBHOOK`: Micup Webhook URL'niz *(Sadece Discord kullanacaksanız boş bırakabilirsiniz)*.
+   - `DISCORD_ROLE_ID`: *(Opsiyonel)* Discord'da etiketlenecek rolün ID'si.
+   - `MICUP_ROLE_ID`: *(Opsiyonel)* Micup'ta etiketlenecek rolün ID'si.
 
+#### 3. Kod İçinden Varsayılan Ayarlar (Opsiyonel)
+Dilerseniz `tft_news.py` içerisinden varsayılan değerleri doğrudan da düzenleyebilirsiniz:
 ```python
 # tft_news.py
 TARGET_URL = "https://teamfighttactics.leagueoflegends.com/tr-tr/news/"
-ROLE_ID = "BURAYA_ROL_ID_GIRIN"
+DISCORD_ROLE_ID = (os.getenv("DISCORD_ROLE_ID") or "DISCORD_ROL_ID").strip()
+MICUP_ROLE_ID = (os.getenv("MICUP_ROLE_ID") or "MICUP_ROL_ID").strip()
 ```
 
 #### 4. GitHub Actions Workflow İzinleri
@@ -166,11 +177,13 @@ Projeyi kendi bilgisayarınızda test etmek için:
 pip install -r requirements.txt
 
 # Windows (PowerShell)
-$env:DISCORD_WEBHOOK="YOUR_DISCORD_WEBHOOK_URL"
+$env:DISCORD_WEBHOOK="DISCORD_WEBHOOK_URL"
+$env:MICUP_WEBHOOK="MICUP_WEBHOOK_URL"
+$env:MICUP_ROLE_ID="MICUP_ROL_ID"
 python tft_news.py
 
 # Linux / macOS (Bash)
-DISCORD_WEBHOOK="YOUR_DISCORD_WEBHOOK_URL" python tft_news.py
+DISCORD_WEBHOOK="URL" MICUP_WEBHOOK="URL" python tft_news.py
 ```
 
 ### ⏰ Zamanlama Ayarı (Cron Schedule)
@@ -188,7 +201,7 @@ on:
 ## 📦 Bağımlılıklar / Dependencies
 
 - [Python 3.12+](https://www.python.org/)
-- [requests](https://requests.readthedocs.io/) - HTTP Requests & Discord Webhook
+- [requests](https://requests.readthedocs.io/) - HTTP Requests & Discord/Micup Webhooks
 - [beautifulsoup4](https://www.crummy.com/software/BeautifulSoup/) - HTML Parsing & Web Scraping
 
 ---

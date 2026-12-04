@@ -30,11 +30,14 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install requests beautifulsoup4
+          pip install -r requirements.txt
 
       - name: Run script
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_ROLE_ID: ${{ secrets.DISCORD_ROLE_ID || vars.DISCORD_ROLE_ID }}
+          MICUP_WEBHOOK: ${{ secrets.MICUP_WEBHOOK }}
+          MICUP_ROLE_ID: ${{ secrets.MICUP_ROLE_ID || vars.MICUP_ROLE_ID }}
         run: python tft_news.py
 
       - name: Commit last news update
