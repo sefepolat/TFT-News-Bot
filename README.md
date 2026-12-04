@@ -1,4 +1,4 @@
-# 📢 TFT News Bot (Teamfight Tactics News & Patch Updates)
+# 📢 Riot Games News Bot (TFT • LoL • VALORANT)
 
 <div align="center">
 
@@ -17,28 +17,27 @@
 <a name="-english"></a>
 ## 🇬🇧 English
 
-A serverless automation bot that automatically tracks the latest official **Teamfight Tactics (TFT)** news, patch notes, and game updates, posting instant notifications with role mentions to your **Discord** and/or **Micup** channels via Webhook.
+A serverless automation bot that automatically tracks the latest official **Teamfight Tactics (TFT)**, **League of Legends (LoL)**, and **VALORANT** news, patch notes, and game updates, posting instant notifications with role mentions to your **Discord** and/or **Micup** channels via Webhook.
 
 ### ✨ Features
 
-- 🔍 **Automated Web Scraping:** Regularly scrapes the official TFT news portal (`https://teamfighttactics.leagueoflegends.com/tr-tr/news/`).
+- 🎮 **Multi-Game Support:** Tracks **TFT**, **League of Legends**, and **VALORANT** news portals from a single repository.
 - ⚡ **24/7 Serverless Execution:** Runs on **GitHub Actions** hourly without requiring any VPS or dedicated server.
-- 📢 **Multi-Platform Webhook Support:** Sends updates simultaneously to **Discord** and **Micup** (`micup.gg`), or whichever platform you configure.
-- 🏷️ **Optional Role Pings:** Supports independent role mention IDs (`DISCORD_ROLE_ID` and `MICUP_ROLE_ID`) per platform.
-- 🛡️ **Duplicate Prevention:** Tracks the last 2 posted articles in `last_news.txt` to prevent duplicate notifications even if the latest article is removed or reordered.
-- 🔄 **Sequential Delivery:** When multiple new articles are found, they are posted in chronological order (oldest to newest).
+- 📢 **Multi-Platform Webhook Support:** Sends updates to **Discord** and/or **Micup** (`micup.gg`) with separate channels & role pings per game.
+- 🛡️ **2-Article Duplicate Prevention:** Tracks the last 2 posted articles per game (`last_news.txt`, `last_news_lol.txt`, `last_news_valorant.txt`) to prevent duplicate spam even if the newest article is removed or reordered.
+- 🔄 **Sequential Delivery:** Multiple new articles are posted chronologically (oldest to newest). On a game's very first run, only the latest 1 article is posted to avoid spamming older posts.
 
 ### 🛠️ Architecture & Workflow
 
 ```mermaid
 graph TD
     A["GitHub Actions Cron / Dispatch"] -->|Triggers| B["tft_news.py"]
-    B -->|HTTP GET & Parse| C["Official TFT Website"]
-    C -->|Latest News List| B
-    B -->|Compare Link| D{"Matches last_news.txt?"}
+    B -->|Scrape TR News| C["TFT • LoL • VALORANT Sites"]
+    C -->|Latest Articles| B
+    B -->|Compare Links| D{"Matches last 2 saved links?"}
     D -->|New News Available| E["Send Discord & Micup Webhooks"]
-    E --> F["Update last_news.txt & Commit/Push to Repo"]
-    D -->|No New Updates| G["Terminate Run"]
+    E --> F["Update last_news*.txt & Commit/Push"]
+    D -->|No New Updates| G["Skip Game"]
 ```
 
 ### ⚙️ Setup & Configuration
@@ -49,59 +48,34 @@ git clone https://github.com/sefepolat/TFT-News-Bot.git
 cd TFT-News-Bot
 ```
 
-#### 2. Configure Webhook Secrets (Discord & Micup)
-You can configure **Discord**, **Micup**, or **both at the same time**:
+#### 2. Configure GitHub Secrets (`Settings > Secrets and variables > Actions`)
+Only games with at least one webhook configured will run — unconfigured games are safely skipped.
 
-1. **Create Channel Webhooks:**
-   - **Discord:** `Channel Settings > Integrations > Webhooks > New Webhook` -> Copy Webhook URL.
-   - **Micup:** `Edit Channel > Integrations > Webhooks > New Webhook` -> Copy Webhook URL.
-2. **Add Secrets in GitHub:**
-   Go to `Settings > Secrets and variables > Actions > New repository secret`:
-   - `DISCORD_WEBHOOK`: *(Optional if using Micup only)* Your Discord Webhook URL.
-   - `MICUP_WEBHOOK`: *(Optional if using Discord only)* Your Micup Webhook URL.
-   - `DISCORD_ROLE_ID`: *(Optional)* Discord Role ID to mention.
-   - `MICUP_ROLE_ID`: *(Optional)* Micup Role ID to mention.
+| Game | Discord Webhook Secret | Discord Role ID *(Optional)* | Micup Webhook Secret | Micup Role ID *(Optional)* |
+| :--- | :--- | :--- | :--- | :--- |
+| **TFT** | `TFT_DISCORD_WEBHOOK` *(or `DISCORD_WEBHOOK`)* | `TFT_DISCORD_ROLE_ID` *(or `DISCORD_ROLE_ID`)* | `TFT_MICUP_WEBHOOK` *(or `MICUP_WEBHOOK`)* | `TFT_MICUP_ROLE_ID` *(or `MICUP_ROLE_ID`)* |
+| **LoL** | `LOL_DISCORD_WEBHOOK` | `LOL_DISCORD_ROLE_ID` | `LOL_MICUP_WEBHOOK` | `LOL_MICUP_ROLE_ID` |
+| **VALORANT** | `VALORANT_DISCORD_WEBHOOK` | `VALORANT_DISCORD_ROLE_ID` | `VALORANT_MICUP_WEBHOOK` | `VALORANT_MICUP_ROLE_ID` |
 
-#### 3. Customize Defaults in Code (Optional)
-You can also edit default URLs or role IDs directly in `tft_news.py`:
-```python
-# tft_news.py
-TARGET_URL = "https://teamfighttactics.leagueoflegends.com/tr-tr/news/"
-DISCORD_ROLE_ID = (os.getenv("DISCORD_ROLE_ID") or "YOUR_DISCORD_ROLE_ID").strip()
-MICUP_ROLE_ID = (os.getenv("MICUP_ROLE_ID") or "YOUR_MICUP_ROLE_ID").strip()
-```
+- **Discord Webhook:** `Channel Settings > Integrations > Webhooks > New Webhook`
+- **Micup Webhook:** `Edit Channel > Integrations > Webhooks > New Webhook`
 
-#### 4. Enable GitHub Actions Write Permissions
-To allow GitHub Actions to commit `last_news.txt` back to the repository:
+#### 3. Enable GitHub Actions Write Permissions
+To allow GitHub Actions to commit `last_news*.txt` back to the repository:
 1. Navigate to `Settings > Actions > General`.
 2. Under **Workflow permissions**, select **"Read and write permissions"** and click Save.
 
 ### 💻 Local Development
 
-To test the bot locally on your machine:
-
 ```bash
 # Install dependencies
 pip install -r requirements.txt
 
-# Run with environment variables (PowerShell)
-$env:DISCORD_WEBHOOK="YOUR_DISCORD_WEBHOOK_URL"
-$env:MICUP_WEBHOOK="YOUR_MICUP_WEBHOOK_URL"
-$env:MICUP_ROLE_ID="YOUR_MICUP_ROLE_ID"
+# Windows (PowerShell)
+$env:DISCORD_WEBHOOK="YOUR_TFT_DISCORD_WEBHOOK"
+$env:LOL_DISCORD_WEBHOOK="YOUR_LOL_DISCORD_WEBHOOK"
+$env:VALORANT_DISCORD_WEBHOOK="YOUR_VALORANT_DISCORD_WEBHOOK"
 python tft_news.py
-
-# Run with environment variables (Linux / macOS Bash)
-DISCORD_WEBHOOK="YOUR_URL" MICUP_WEBHOOK="YOUR_MICUP_URL" python tft_news.py
-```
-
-### ⏰ Scheduling (Cron Expression)
-
-By default, `.github/workflows/check_news.yml` runs every hour at minute 17:
-```yaml
-on:
-  schedule:
-    - cron: '17 * * * *'
-  workflow_dispatch: # Allows manual trigger from Actions tab
 ```
 
 ---
@@ -109,28 +83,27 @@ on:
 <a name="-türkçe"></a>
 ## 🇹🇷 Türkçe
 
-Resmi **Teamfight Tactics (TFT)** web sitesindeki en son haberleri, güncellemeleri ve yama notlarını otomatik olarak takip eden, yeni içerik yayınlandığında **Discord** ve/veya **Micup** sunucunuza webhook aracılığıyla anında bildirim gönderen sunucusuz (serverless) bir otomasyon botudur.
+Resmi **Teamfight Tactics (TFT)**, **League of Legends (LoL)** ve **VALORANT** web sitelerindeki en son haberleri, güncellemeleri ve yama notlarını tek repodan otomatik olarak takip eden; yeni içerik yayınlandığında **Discord** ve/veya **Micup** kanallarınıza webhook aracılığıyla anında bildirim gönderen sunucusuz (serverless) otomasyon botudur.
 
 ### ✨ Özellikler
 
-- 🔍 **Otomatik Web Scraping:** Resmi TFT haber sayfasını (`https://teamfighttactics.leagueoflegends.com/tr-tr/news/`) düzenli aralıklarla tarar.
+- 🎮 **3 Oyun Tek Repoda:** **TFT**, **LoL** ve **VALORANT** resmi TR haber sayfalarını tek bir iş akışından tarar.
 - ⚡ **7/24 Sunucusuz Çalışma:** Herhangi bir VPS veya sunucuya ihtiyaç duymadan **GitHub Actions** üzerinde saatlik olarak çalışır.
-- 📢 **Çoklu Platform Desteği (Discord & Micup):** Yeni haber veya yama notu düştüğünde hem **Discord** hem **Micup** (`micup.gg`) kanallarına (veya sadece tanımladığınız platforma) aynı anda bildirim gönderir.
-- 🏷️ **Bağımsız Rol Etiketleme:** Discord ve Micup için ayrı ayrı rol ID'si (`DISCORD_ROLE_ID` ve `MICUP_ROLE_ID`) tanımlanabilir.
-- 🛡️ **Mükerrer Bildirim Koruması:** Gönderilen son 2 haber linkini `last_news.txt` dosyasında depolar; böylece en üstteki haber silinse veya sırası değişse bile eski haberlerin tekrar gönderilmesini engeller.
-- 🔄 **Sıralı İletim:** Birden fazla yeni haber tespit edildiğinde eski olandan yeni olana doğru kronolojik sırayla paylaşım yapar.
+- 📢 **Çoklu Platform Desteği (Discord & Micup):** Her oyun için ayrı (veya aynı) **Discord** ve **Micup** (`micup.gg`) kanallarına, oyuna özel rol etiketleriyle bildirim gönderir.
+- 🛡️ **Son 2 Haber Koruması:** Her oyun için son 2 haber linkini ayrı dosyada (`last_news.txt`, `last_news_lol.txt`, `last_news_valorant.txt`) saklar; en üstteki haber silinse veya sırası değişse bile eski haberlerin tekrar atılmasını engeller.
+- 🔄 **Sıralı İletim & İlk Çalışma Koruması:** Birden fazla yeni haber varsa eskiden yeniye sıralı paylaşır. Yeni aktif edilen bir oyunun ilk çalışmasında eski haberleri spam'lemek yerine sadece en son 1 haberi paylaşır.
 
 ### 🛠️ Çalışma Mantığı
 
 ```mermaid
 graph TD
     A["GitHub Actions Cron / Dispatch"] -->|Tetiklenir| B["tft_news.py"]
-    B -->|HTTP GET & Parse| C["TFT Resmi Web Sitesi"]
+    B -->|HTTP GET & Parse| C["TFT • LoL • VALORANT Siteleri"]
     C -->|Son Haberler| B
-    B -->|Karşılaştırma| D{"last_news.txt ile Eşleşiyor mu?"}
-    D -->|Yeni Haber Var| E["Discord & Micup Webhook Bildirimi Gönder"]
-    E --> F["last_news.txt Güncelle & Git Commit / Push"]
-    D -->|Yeni Haber Yok| G["İşlemi Sonlandır"]
+    B -->|Karşılaştırma| D{"Son 2 Kayıtla Eşleşiyor mu?"}
+    D -->|Yeni Haber Var| E["Discord & Micup Webhook Gönder"]
+    E --> F["last_news*.txt Güncelle & Commit / Push"]
+    D -->|Yeni Haber Yok| G["Sonraki Oyuna Geç"]
 ```
 
 ### ⚙️ Kurulum ve Yapılandırma
@@ -141,52 +114,39 @@ git clone https://github.com/sefepolat/TFT-News-Bot.git
 cd TFT-News-Bot
 ```
 
-#### 2. Discord ve Micup Webhook Secret'larını Ekleyin
-Botu sadece Discord, sadece Micup veya **ikisi birden aynı anda** çalışacak şekilde ayarlayabilirsiniz:
+#### 2. GitHub Secrets Ayarları (`Settings > Secrets and variables > Actions`)
+Sadece webhook tanımladığınız oyunlar çalışır; webhook eklemediğiniz oyunlar güvenle atlanır.
 
-1. **Kanal Webhook'larını Oluşturun:**
-   - **Discord:** `Kanal Ayarları > Entegrasyonlar > Webhook'lar > Yeni Webhook` -> URL'yi kopyalayın.
-   - **Micup:** `Kanalı Düzenle > Entegrasyonlar > Webhook'lar > Yeni Webhook` -> URL'yi kopyalayın.
-2. **GitHub Secrets Ekleyin:**
-   GitHub reponuzda `Settings > Secrets and variables > Actions > New repository secret` adımlarını izleyin:
-   - `DISCORD_WEBHOOK`: Discord Webhook URL'niz *(Sadece Micup kullanacaksanız boş bırakabilirsiniz)*.
-   - `MICUP_WEBHOOK`: Micup Webhook URL'niz *(Sadece Discord kullanacaksanız boş bırakabilirsiniz)*.
-   - `DISCORD_ROLE_ID`: *(Opsiyonel)* Discord'da etiketlenecek rolün ID'si.
-   - `MICUP_ROLE_ID`: *(Opsiyonel)* Micup'ta etiketlenecek rolün ID'si.
+| Oyun | Discord Webhook Secret | Discord Rol ID *(Opsiyonel)* | Micup Webhook Secret | Micup Rol ID *(Opsiyonel)* |
+| :--- | :--- | :--- | :--- | :--- |
+| **TFT** | `TFT_DISCORD_WEBHOOK` *(veya `DISCORD_WEBHOOK`)* | `TFT_DISCORD_ROLE_ID` *(veya `DISCORD_ROLE_ID`)* | `TFT_MICUP_WEBHOOK` *(veya `MICUP_WEBHOOK`)* | `TFT_MICUP_ROLE_ID` *(veya `MICUP_ROLE_ID`)* |
+| **LoL** | `LOL_DISCORD_WEBHOOK` | `LOL_DISCORD_ROLE_ID` | `LOL_MICUP_WEBHOOK` | `LOL_MICUP_ROLE_ID` |
+| **VALORANT** | `VALORANT_DISCORD_WEBHOOK` | `VALORANT_DISCORD_ROLE_ID` | `VALORANT_MICUP_WEBHOOK` | `VALORANT_MICUP_ROLE_ID` |
 
-#### 3. Kod İçinden Varsayılan Ayarlar (Opsiyonel)
-Dilerseniz `tft_news.py` içerisinden varsayılan değerleri doğrudan da düzenleyebilirsiniz:
-```python
-# tft_news.py
-TARGET_URL = "https://teamfighttactics.leagueoflegends.com/tr-tr/news/"
-DISCORD_ROLE_ID = (os.getenv("DISCORD_ROLE_ID") or "DISCORD_ROL_ID").strip()
-MICUP_ROLE_ID = (os.getenv("MICUP_ROLE_ID") or "MICUP_ROL_ID").strip()
-```
+- **Discord Webhook:** `Kanal Ayarları > Entegrasyonlar > Webhook'lar > Yeni Webhook`
+- **Micup Webhook:** `Kanalı Düzenle > Entegrasyonlar > Webhook'lar > Yeni Webhook`
 
-#### 4. GitHub Actions Workflow İzinleri
-Workflow'un `last_news.txt` dosyasını otomatik güncelleyip repoya commit edebilmesi için:
+#### 3. GitHub Actions Workflow İzinleri
+Workflow'un `last_news*.txt` dosyalarını otomatik güncelleyip repoya commit edebilmesi için:
 1. Reponuzda `Settings > Actions > General` sayfasına gidin.
 2. **Workflow permissions** bölümünde **"Read and write permissions"** seçeneğini işaretleyin ve kaydedin.
 
 ### 💻 Yerel Geliştirme (Local Setup)
-
-Projeyi kendi bilgisayarınızda test etmek için:
 
 ```bash
 # Bağımlılıkları yükleyin
 pip install -r requirements.txt
 
 # Windows (PowerShell)
-$env:DISCORD_WEBHOOK="DISCORD_WEBHOOK_URL"
-$env:MICUP_WEBHOOK="MICUP_WEBHOOK_URL"
-$env:MICUP_ROLE_ID="MICUP_ROL_ID"
+$env:DISCORD_WEBHOOK="TFT_DISCORD_WEBHOOK_URL"
+$env:LOL_DISCORD_WEBHOOK="LOL_DISCORD_WEBHOOK_URL"
+$env:VALORANT_DISCORD_WEBHOOK="VALORANT_DISCORD_WEBHOOK_URL"
 python tft_news.py
-
-# Linux / macOS (Bash)
-DISCORD_WEBHOOK="URL" MICUP_WEBHOOK="URL" python tft_news.py
 ```
 
-### ⏰ Zamanlama Ayarı (Cron Schedule)
+---
+
+## ⏰ Zamanlama Ayarı / Cron Schedule
 
 Varsayılan olarak `.github/workflows/check_news.yml` dosyası her saat başının 17. dakikasında çalışır:
 ```yaml

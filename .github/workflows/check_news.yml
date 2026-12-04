@@ -1,4 +1,4 @@
-name: Check TFT News
+name: Check Riot Games News (TFT / LoL / VALORANT)
 
 on:
   schedule:
@@ -34,15 +34,32 @@ jobs:
 
       - name: Run script
         env:
+          # TFT (Mevcut DISCORD_WEBHOOK / MICUP_WEBHOOK secret'ları da çalışmaya devam eder)
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           DISCORD_ROLE_ID: ${{ secrets.DISCORD_ROLE_ID || vars.DISCORD_ROLE_ID }}
           MICUP_WEBHOOK: ${{ secrets.MICUP_WEBHOOK }}
           MICUP_ROLE_ID: ${{ secrets.MICUP_ROLE_ID || vars.MICUP_ROLE_ID }}
+          TFT_DISCORD_WEBHOOK: ${{ secrets.TFT_DISCORD_WEBHOOK }}
+          TFT_DISCORD_ROLE_ID: ${{ secrets.TFT_DISCORD_ROLE_ID || vars.TFT_DISCORD_ROLE_ID }}
+          TFT_MICUP_WEBHOOK: ${{ secrets.TFT_MICUP_WEBHOOK }}
+          TFT_MICUP_ROLE_ID: ${{ secrets.TFT_MICUP_ROLE_ID || vars.TFT_MICUP_ROLE_ID }}
+
+          # League of Legends
+          LOL_DISCORD_WEBHOOK: ${{ secrets.LOL_DISCORD_WEBHOOK }}
+          LOL_DISCORD_ROLE_ID: ${{ secrets.LOL_DISCORD_ROLE_ID || vars.LOL_DISCORD_ROLE_ID }}
+          LOL_MICUP_WEBHOOK: ${{ secrets.LOL_MICUP_WEBHOOK }}
+          LOL_MICUP_ROLE_ID: ${{ secrets.LOL_MICUP_ROLE_ID || vars.LOL_MICUP_ROLE_ID }}
+
+          # VALORANT
+          VALORANT_DISCORD_WEBHOOK: ${{ secrets.VALORANT_DISCORD_WEBHOOK }}
+          VALORANT_DISCORD_ROLE_ID: ${{ secrets.VALORANT_DISCORD_ROLE_ID || vars.VALORANT_DISCORD_ROLE_ID }}
+          VALORANT_MICUP_WEBHOOK: ${{ secrets.VALORANT_MICUP_WEBHOOK }}
+          VALORANT_MICUP_ROLE_ID: ${{ secrets.VALORANT_MICUP_ROLE_ID || vars.VALORANT_MICUP_ROLE_ID }}
         run: python tft_news.py
 
       - name: Commit last news update
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add last_news.txt
+          git add last_news*.txt
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update last news" && git push)
