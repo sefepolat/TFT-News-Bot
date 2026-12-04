@@ -52,6 +52,17 @@ GAMES = [
         "micup_webhook": get_env("VALORANT_MICUP_WEBHOOK"),
         "micup_role_id": get_env("VALORANT_MICUP_ROLE_ID"),
     },
+    {
+        "key": "wildrift",
+        "name": "Wild Rift",
+        "bot_username": "Wild Rift Haber Botu",
+        "url": "https://wildrift.leagueoflegends.com/tr-tr/news/",
+        "state_file": "last_news_wildrift.txt",
+        "discord_webhook": get_env("WILDRIFT_DISCORD_WEBHOOK"),
+        "discord_role_id": get_env("WILDRIFT_DISCORD_ROLE_ID"),
+        "micup_webhook": get_env("WILDRIFT_MICUP_WEBHOOK"),
+        "micup_role_id": get_env("WILDRIFT_MICUP_ROLE_ID"),
+    },
 ]
 
 

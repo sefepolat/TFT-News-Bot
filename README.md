@@ -1,4 +1,4 @@
-# 📢 Riot Games News Bot (TFT • LoL • VALORANT)
+# 📢 Riot Games News Bot (TFT • LoL • VALORANT • Wild Rift)
 
 <div align="center">
 
@@ -56,6 +56,7 @@ Only games with at least one webhook configured will run — unconfigured games 
 | **TFT** | `TFT_DISCORD_WEBHOOK` *(or `DISCORD_WEBHOOK`)* | `TFT_DISCORD_ROLE_ID` *(or `DISCORD_ROLE_ID`)* | `TFT_MICUP_WEBHOOK` *(or `MICUP_WEBHOOK`)* | `TFT_MICUP_ROLE_ID` *(or `MICUP_ROLE_ID`)* |
 | **LoL** | `LOL_DISCORD_WEBHOOK` | `LOL_DISCORD_ROLE_ID` | `LOL_MICUP_WEBHOOK` | `LOL_MICUP_ROLE_ID` |
 | **VALORANT** | `VALORANT_DISCORD_WEBHOOK` | `VALORANT_DISCORD_ROLE_ID` | `VALORANT_MICUP_WEBHOOK` | `VALORANT_MICUP_ROLE_ID` |
+| **Wild Rift** | `WILDRIFT_DISCORD_WEBHOOK` | `WILDRIFT_DISCORD_ROLE_ID` | `WILDRIFT_MICUP_WEBHOOK` | `WILDRIFT_MICUP_ROLE_ID` |
 
 - **Discord Webhook:** `Channel Settings > Integrations > Webhooks > New Webhook`
 - **Micup Webhook:** `Edit Channel > Integrations > Webhooks > New Webhook`
@@ -122,6 +123,7 @@ Sadece webhook tanımladığınız oyunlar çalışır; webhook eklemediğiniz o
 | **TFT** | `TFT_DISCORD_WEBHOOK` *(veya `DISCORD_WEBHOOK`)* | `TFT_DISCORD_ROLE_ID` *(veya `DISCORD_ROLE_ID`)* | `TFT_MICUP_WEBHOOK` *(veya `MICUP_WEBHOOK`)* | `TFT_MICUP_ROLE_ID` *(veya `MICUP_ROLE_ID`)* |
 | **LoL** | `LOL_DISCORD_WEBHOOK` | `LOL_DISCORD_ROLE_ID` | `LOL_MICUP_WEBHOOK` | `LOL_MICUP_ROLE_ID` |
 | **VALORANT** | `VALORANT_DISCORD_WEBHOOK` | `VALORANT_DISCORD_ROLE_ID` | `VALORANT_MICUP_WEBHOOK` | `VALORANT_MICUP_ROLE_ID` |
+| **Wild Rift** | `WILDRIFT_DISCORD_WEBHOOK` | `WILDRIFT_DISCORD_ROLE_ID` | `WILDRIFT_MICUP_WEBHOOK` | `WILDRIFT_MICUP_ROLE_ID` |
 
 - **Discord Webhook:** `Kanal Ayarları > Entegrasyonlar > Webhook'lar > Yeni Webhook`
 - **Micup Webhook:** `Kanalı Düzenle > Entegrasyonlar > Webhook'lar > Yeni Webhook`

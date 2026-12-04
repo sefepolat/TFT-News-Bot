@@ -1,4 +1,4 @@
-name: Check Riot Games News (TFT / LoL / VALORANT)
+name: Check Riot Games News (TFT / LoL / VALORANT / Wild Rift)
 
 on:
   schedule:
@@ -55,6 +55,12 @@ jobs:
           VALORANT_DISCORD_ROLE_ID: ${{ secrets.VALORANT_DISCORD_ROLE_ID || vars.VALORANT_DISCORD_ROLE_ID }}
           VALORANT_MICUP_WEBHOOK: ${{ secrets.VALORANT_MICUP_WEBHOOK }}
           VALORANT_MICUP_ROLE_ID: ${{ secrets.VALORANT_MICUP_ROLE_ID || vars.VALORANT_MICUP_ROLE_ID }}
+
+          # Wild Rift
+          WILDRIFT_DISCORD_WEBHOOK: ${{ secrets.WILDRIFT_DISCORD_WEBHOOK }}
+          WILDRIFT_DISCORD_ROLE_ID: ${{ secrets.WILDRIFT_DISCORD_ROLE_ID || vars.WILDRIFT_DISCORD_ROLE_ID }}
+          WILDRIFT_MICUP_WEBHOOK: ${{ secrets.WILDRIFT_MICUP_WEBHOOK }}
+          WILDRIFT_MICUP_ROLE_ID: ${{ secrets.WILDRIFT_MICUP_ROLE_ID || vars.WILDRIFT_MICUP_ROLE_ID }}
         run: python tft_news.py
 
       - name: Commit last news update
