@@ -21,7 +21,7 @@ A serverless automation bot that automatically tracks the latest official **Team
 
 ### ✨ Features
 
-- 🔍 **Automated Web Scraping:** Regularly scrapes the official TFT news portal (`teamfighttactics.leagueoflegends.com`).
+- 🔍 **Automated Web Scraping:** Regularly scrapes the official TFT news portal (`https://teamfighttactics.leagueoflegends.com/tr-tr/news/`).
 - ⚡ **24/7 Serverless Execution:** Runs on **GitHub Actions** hourly without requiring any VPS or dedicated server.
 - 📢 **Multi-Platform Webhook Support:** Sends updates simultaneously to **Discord** and **Micup** (`micup.gg`), or whichever platform you configure.
 - 🏷️ **Optional Role Pings:** Supports independent role mention IDs (`DISCORD_ROLE_ID` and `MICUP_ROLE_ID`) per platform.
@@ -113,7 +113,7 @@ Resmi **Teamfight Tactics (TFT)** web sitesindeki en son haberleri, güncellemel
 
 ### ✨ Özellikler
 
-- 🔍 **Otomatik Web Scraping:** Resmi TFT haber sayfasını (`teamfighttactics.leagueoflegends.com`) düzenli aralıklarla tarar.
+- 🔍 **Otomatik Web Scraping:** Resmi TFT haber sayfasını (`https://teamfighttactics.leagueoflegends.com/tr-tr/news/`) düzenli aralıklarla tarar.
 - ⚡ **7/24 Sunucusuz Çalışma:** Herhangi bir VPS veya sunucuya ihtiyaç duymadan **GitHub Actions** üzerinde saatlik olarak çalışır.
 - 📢 **Çoklu Platform Desteği (Discord & Micup):** Yeni haber veya yama notu düştüğünde hem **Discord** hem **Micup** (`micup.gg`) kanallarına (veya sadece tanımladığınız platforma) aynı anda bildirim gönderir.
 - 🏷️ **Bağımsız Rol Etiketleme:** Discord ve Micup için ayrı ayrı rol ID'si (`DISCORD_ROLE_ID` ve `MICUP_ROLE_ID`) tanımlanabilir.
