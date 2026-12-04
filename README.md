@@ -25,7 +25,7 @@ A serverless automation bot that automatically tracks the latest official **Team
 - ⚡ **24/7 Serverless Execution:** Runs on **GitHub Actions** hourly without requiring any VPS or dedicated server.
 - 📢 **Multi-Platform Webhook Support:** Sends updates simultaneously to **Discord** and **Micup** (`micup.gg`), or whichever platform you configure.
 - 🏷️ **Optional Role Pings:** Supports independent role mention IDs (`DISCORD_ROLE_ID` and `MICUP_ROLE_ID`) per platform.
-- 🛡️ **Duplicate Prevention:** Tracks the last posted article in `last_news.txt` to prevent duplicate notifications.
+- 🛡️ **Duplicate Prevention:** Tracks the last 2 posted articles in `last_news.txt` to prevent duplicate notifications even if the latest article is removed or reordered.
 - 🔄 **Sequential Delivery:** When multiple new articles are found, they are posted in chronological order (oldest to newest).
 
 ### 🛠️ Architecture & Workflow
@@ -117,7 +117,7 @@ Resmi **Teamfight Tactics (TFT)** web sitesindeki en son haberleri, güncellemel
 - ⚡ **7/24 Sunucusuz Çalışma:** Herhangi bir VPS veya sunucuya ihtiyaç duymadan **GitHub Actions** üzerinde saatlik olarak çalışır.
 - 📢 **Çoklu Platform Desteği (Discord & Micup):** Yeni haber veya yama notu düştüğünde hem **Discord** hem **Micup** (`micup.gg`) kanallarına (veya sadece tanımladığınız platforma) aynı anda bildirim gönderir.
 - 🏷️ **Bağımsız Rol Etiketleme:** Discord ve Micup için ayrı ayrı rol ID'si (`DISCORD_ROLE_ID` ve `MICUP_ROLE_ID`) tanımlanabilir.
-- 🛡️ **Mükerrer Bildirim Koruması:** Gönderilen son haber linkini `last_news.txt` dosyasında depolar ve aynı haberin tekrar tekrar iletilmesini engeller.
+- 🛡️ **Mükerrer Bildirim Koruması:** Gönderilen son 2 haber linkini `last_news.txt` dosyasında depolar; böylece en üstteki haber silinse veya sırası değişse bile eski haberlerin tekrar gönderilmesini engeller.
 - 🔄 **Sıralı İletim:** Birden fazla yeni haber tespit edildiğinde eski olandan yeni olana doğru kronolojik sırayla paylaşım yapar.
 
 ### 🛠️ Çalışma Mantığı

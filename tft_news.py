@@ -5,6 +5,7 @@ import os
 # Ayarlar
 TARGET_URL = "https://teamfighttactics.leagueoflegends.com/tr-tr/news/"
 LAST_NEWS_FILE = "last_news.txt"
+MAX_SAVED_NEWS = 2
 
 # Discord Ayarları
 DISCORD_WEBHOOK = (os.getenv("DISCORD_WEBHOOK") or "").strip()
@@ -24,6 +25,7 @@ def get_news_list():
         
         # Sayfadaki haber kartlarını bul (Son 5 tanesi)
         cards = soup.find_all('a', href=True, limit=5)
+        seen_links = set()
         
         for card in cards:
             title_element = card.find('h2') or card.select_one('[class*="title"]')
@@ -36,7 +38,8 @@ def get_news_list():
             if not link.startswith('http'):
                 link = "https://teamfighttactics.leagueoflegends.com" + link
             
-            if "/news/" in link or "/game-updates/" in link:
+            if ("/news/" in link or "/game-updates/" in link) and link not in seen_links:
+                seen_links.add(link)
                 news_items.append({"title": title, "link": link})
         
         return news_items
@@ -68,20 +71,33 @@ def send_webhook(platform_name, webhook_url, role_id, news):
         print(f"[{platform_name}] Gönderim hatası ({news['title']}): {e}")
         return False
 
+def load_saved_links():
+    if not os.path.exists(LAST_NEWS_FILE):
+        return []
+    with open(LAST_NEWS_FILE, "r", encoding="utf-8") as f:
+        return [line.strip() for line in f if line.strip()]
+
+def save_last_news(all_news, previous_links):
+    updated_links = [item['link'] for item in all_news[:MAX_SAVED_NEWS]]
+    for old_link in previous_links:
+        if len(updated_links) >= MAX_SAVED_NEWS:
+            break
+        if old_link not in updated_links:
+            updated_links.append(old_link)
+
+    with open(LAST_NEWS_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(updated_links[:MAX_SAVED_NEWS]) + "\n")
+
 def main():
     all_news = get_news_list()
     if not all_news:
         return
 
-    if os.path.exists(LAST_NEWS_FILE):
-        with open(LAST_NEWS_FILE, "r", encoding="utf-8") as f:
-            last_link = f.read().strip()
-    else:
-        last_link = ""
+    saved_links = load_saved_links()
 
     new_items_to_post = []
     for item in all_news:
-        if item['link'] == last_link:
+        if item['link'] in saved_links:
             break
         new_items_to_post.append(item)
 
@@ -103,11 +119,13 @@ def main():
                 if send_webhook(platform_name, webhook_url, role_id, news):
                     any_sent = True
 
-        # En az bir platforma başarıyla gönderildiyse son haberin linkini dosyaya kaydet
+        # En az bir platforma başarıyla gönderildiyse son 2 haberin linkini dosyaya kaydet
         if any_sent:
-            with open(LAST_NEWS_FILE, "w", encoding="utf-8") as f:
-                f.write(all_news[0]['link'])
+            save_last_news(all_news, saved_links)
     else:
+        # Dosyada henüz 1 link varsa ve güncel haberle eşleşiyorsa 2. linki de tamamla
+        if saved_links and len(saved_links) < MAX_SAVED_NEWS and len(all_news) > 1 and all_news[0]['link'] == saved_links[0]:
+            save_last_news(all_news, saved_links)
         print("Yeni haber yok.")
 
 if __name__ == "__main__":
